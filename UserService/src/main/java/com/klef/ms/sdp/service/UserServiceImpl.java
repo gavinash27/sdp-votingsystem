@@ -3,10 +3,6 @@ package com.klef.ms.sdp.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.dto.LoginRequest;
@@ -17,7 +13,6 @@ import com.klef.ms.sdp.entity.User;
 import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.exception.UnauthorizedException;
 import com.klef.ms.sdp.repository.UserRepository;
-import com.klef.ms.sdp.security.JwtUtil;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,8 +21,11 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository repository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;
+
+
+    // =========================
+    // CREATE USER
+    // =========================
 
     @Override
     public UserResponse saveUser(UserRequest request) {
@@ -35,12 +33,15 @@ public class UserServiceImpl implements UserService {
         Role userRole;
 
         try {
+
             userRole = Role.valueOf(
                     request.getRole()
                             .trim()
                             .toUpperCase()
             );
+
         } catch (Exception e) {
+
             throw new IllegalArgumentException(
                     "Role must be ADMIN or VOTER"
             );
@@ -49,11 +50,7 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .name(request.getName())
                 .email(request.getEmail())
-                .password(
-                        passwordEncoder.encode(
-                                request.getPassword()
-                        )
-                )
+                .password(request.getPassword())
                 .contact(request.getContact())
                 .role(userRole)
                 .build();
@@ -63,6 +60,11 @@ public class UserServiceImpl implements UserService {
         return mapToResponse(savedUser);
     }
 
+
+    // =========================
+    // READ ALL USERS
+    // =========================
+
     @Override
     public List<UserResponse> getAllUsers() {
 
@@ -71,6 +73,11 @@ public class UserServiceImpl implements UserService {
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
+
+
+    // =========================
+    // READ USER BY ID
+    // =========================
 
     @Override
     public UserResponse getUserById(Long id) {
@@ -84,6 +91,11 @@ public class UserServiceImpl implements UserService {
 
         return mapToResponse(user);
     }
+
+
+    // =========================
+    // UPDATE USER
+    // =========================
 
     @Override
     public UserResponse updateUser(
@@ -100,12 +112,15 @@ public class UserServiceImpl implements UserService {
         Role userRole;
 
         try {
+
             userRole = Role.valueOf(
                     request.getRole()
                             .trim()
                             .toUpperCase()
             );
+
         } catch (Exception e) {
+
             throw new IllegalArgumentException(
                     "Role must be ADMIN or VOTER"
             );
@@ -113,17 +128,7 @@ public class UserServiceImpl implements UserService {
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-
-        if (request.getPassword() != null
-                && !request.getPassword().isBlank()) {
-
-            user.setPassword(
-                    passwordEncoder.encode(
-                            request.getPassword()
-                    )
-            );
-        }
-
+        user.setPassword(request.getPassword());
         user.setContact(request.getContact());
         user.setRole(userRole);
 
@@ -131,6 +136,11 @@ public class UserServiceImpl implements UserService {
 
         return mapToResponse(updatedUser);
     }
+
+
+    // =========================
+    // DELETE USER
+    // =========================
 
     @Override
     public void deleteUser(Long id) {
@@ -145,59 +155,36 @@ public class UserServiceImpl implements UserService {
         repository.delete(user);
     }
 
+
+    // =========================
+    // LOGIN
+    // =========================
+    
     @Override
-    public UserResponse userLogin(
-            LoginRequest request) {
+    public UserResponse userLogin(LoginRequest request) {
 
         User user = repository
                 .findByEmail(request.getEmail())
-                .filter(foundUser ->
-                        passwordEncoder.matches(
-                                request.getPassword(),
-                                foundUser.getPassword()
-                        )
-                )
                 .orElseThrow(() ->
                         new UnauthorizedException(
                                 "Invalid Email or Password"
                         )
                 );
 
-        UserDetails userDetails =
-                loadUserByUsername(user.getEmail());
+        if (!user.getPassword().equals(request.getPassword())) {
 
-        String token =
-                jwtUtil.generateToken(userDetails);
+            throw new UnauthorizedException(
+                    "Invalid Email or Password"
+            );
+        }
 
-        return mapToResponseWithToken(
-                user,
-                token
-        );
+        return mapToResponse(user);
     }
 
-    @Override
-    public UserDetails loadUserByUsername(
-            String username) {
 
-        User user = repository
-                .findByEmail(username)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException(
-                                "User not found with email: "
-                                        + username
-                        )
-                );
-
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPassword())
-                .authorities(
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + user.getRole().name()
-                        )
-                )
-                .build();
-    }
+    // =========================
+    // MAP ENTITY TO RESPONSE
+    // =========================
 
     private UserResponse mapToResponse(User user) {
 
@@ -207,20 +194,6 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .contact(user.getContact())
                 .role(user.getRole().name())
-                .build();
-    }
-
-    private UserResponse mapToResponseWithToken(
-            User user,
-            String token) {
-
-        return UserResponse.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .contact(user.getContact())
-                .role(user.getRole().name())
-                .token(token)
                 .build();
     }
 }

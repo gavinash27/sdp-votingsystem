@@ -1,4 +1,4 @@
-package com.klef.ms.sdp.ElectionService;
+package com.klef.ms.sdp;
 
 
 import org.springframework.boot.SpringApplication;

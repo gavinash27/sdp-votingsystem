@@ -2,7 +2,7 @@ package com.klef.ms.sdp.service;
 
 import java.util.List;
 
-import org.springframework.security.core.userdetails.UserDetails;
+//import org.springframework.security.core.userdetails.UserDetails;
 
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
@@ -22,5 +22,5 @@ public interface UserService
 
     UserResponse userLogin(LoginRequest request);
 
-    UserDetails loadUserByUsername(String username);
+//    UserDetails loadUserByUsername(String username);
 }

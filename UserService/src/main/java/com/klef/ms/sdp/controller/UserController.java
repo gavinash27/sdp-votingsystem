@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -70,7 +70,7 @@ public class UserController
     }
 
 
-    @PreAuthorize("hasRole('ADMIN')")
+//    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/displayall")
     public ResponseEntity<List<UserResponse>> getAllUsers()
     {
@@ -80,7 +80,7 @@ public class UserController
     }
 
 
-    @PreAuthorize("hasAnyRole('ADMIN','VOTER')")
+//    @PreAuthorize("hasAnyRole('ADMIN','VOTER')")
     @GetMapping("/display/{id}")
     public ResponseEntity<UserResponse> getUserById(
             @PathVariable Long id)
@@ -91,7 +91,7 @@ public class UserController
     }
 
 
-    @PreAuthorize("hasRole('ADMIN')")
+//    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
     public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
@@ -103,7 +103,7 @@ public class UserController
     }
 
 
-    @PreAuthorize("hasRole('ADMIN')")
+//    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<String> deleteUser(
             @PathVariable Long id)

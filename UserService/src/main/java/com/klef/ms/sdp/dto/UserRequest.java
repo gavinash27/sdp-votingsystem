@@ -32,10 +32,6 @@ public class UserRequest
         regexp = "ADMIN|VOTER",
         message = "Role must be ADMIN or VOTER"
     )
-    @Schema(
-        description = "User role",
-        allowableValues = {"ADMIN", "VOTER"},
-        example = "VOTER"
-    )
+    
     private String role;
 }
