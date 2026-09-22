@@ -17,9 +17,9 @@ public class SwaggerConfig
                 .info(new Info()
                         .title("Result Service API")
                         .version("1.0")
-                        .description("REST API Documentation for Doctor Microservice")
+                        .description("REST API Documentation for Result Microservice")
                         .contact(new Contact()
                                 .name("KLUniversity")
-                                .email("demo@example.com")));
+                                .email("result@example.com")));
     }
 }

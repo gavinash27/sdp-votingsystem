@@ -38,4 +38,7 @@ public class Election
 
     @Column(nullable = false)
     private String status;
+    
+    @Column(nullable = false)
+    private Long createdBy;
 }

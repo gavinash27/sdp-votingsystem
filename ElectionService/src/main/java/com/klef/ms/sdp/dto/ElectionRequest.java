@@ -20,4 +20,7 @@ public class ElectionRequest
     @NotNull(message = "End date is required")
     @Future(message = "End date must be in the future")
     private LocalDateTime endDate;
+    @NotNull(message = "Creator user ID is required")
+    private Long createdBy;
+   
 }

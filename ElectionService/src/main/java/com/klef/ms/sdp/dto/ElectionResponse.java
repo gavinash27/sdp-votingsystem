@@ -18,4 +18,6 @@ public class ElectionResponse
     private LocalDateTime endDate;
 
     private String status;
+    
+    private Long createdBy;
 }

@@ -8,8 +8,10 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.dto.ElectionRequest;
 import com.klef.ms.sdp.dto.ElectionResponse;
+import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.entity.Election;
 import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.ElectionRepository;
@@ -20,12 +22,36 @@ public class ElectionServiceImpl
 {
     @Autowired
     private ElectionRepository repository;
+    
+    @Autowired
+    private UserClient userClient;
 
 
     @Override
     public ElectionResponse saveElection(
             ElectionRequest request) 
     {
+        UserResponse user =
+                userClient.getUserById(
+                        request.getCreatedBy()
+                );
+
+        if (user == null) 
+        {
+            throw new ResourceNotFoundException(
+                    "User not found with id : "
+                    + request.getCreatedBy()
+            );
+        }
+
+        if (!"ADMIN".equalsIgnoreCase(
+                user.getRole())) 
+        {
+            throw new IllegalArgumentException(
+                    "Only ADMIN users can create elections"
+            );
+        }
+
         if (!request.getEndDate()
                 .isAfter(request.getStartDate())) 
         {
@@ -39,6 +65,7 @@ public class ElectionServiceImpl
                     .title(request.getTitle())
                     .startDate(request.getStartDate())
                     .endDate(request.getEndDate())
+                    .createdBy(request.getCreatedBy())
                     .status(
                         calculateStatus(
                             request.getStartDate(),
@@ -184,6 +211,9 @@ public class ElectionServiceImpl
                 )
                 .status(
                     election.getStatus()
+                )
+                .createdBy(
+                    election.getCreatedBy()
                 )
                 .build();
     }

@@ -17,9 +17,9 @@ public class SwaggerConfig
                 .info(new Info()
                         .title("Voting Service API")
                         .version("1.0")
-                        .description("REST API Documentation for Doctor Microservice")
+                        .description("REST API Documentation for Voting Microservice")
                         .contact(new Contact()
                                 .name("KLUniversity")
-                                .email("demo@example.com")));
+                                .email("voting@example.com")));
     }
 }

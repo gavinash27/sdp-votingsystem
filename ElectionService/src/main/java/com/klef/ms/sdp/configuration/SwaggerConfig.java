@@ -15,11 +15,11 @@ public class SwaggerConfig
     {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Voting Service API")
+                        .title("Election Service API")
                         .version("1.0")
-                        .description("REST API Documentation for Doctor Microservice")
+                        .description("REST API Documentation for Election Microservice")
                         .contact(new Contact()
                                 .name("KLUniversity")
-                                .email("demo@example.com")));
+                                .email("election@example.com")));
     }
 }
