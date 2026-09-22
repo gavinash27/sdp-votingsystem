@@ -1,12 +1,11 @@
 package com.klef.ms.sdp.controller;
 
-
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,7 +49,8 @@ public class UserController
 
 
     @PostMapping("/add")
-    public ResponseEntity<UserResponse> saveUser(
+    public ResponseEntity<UserResponse>
+    saveUser(
             @Valid @RequestBody UserRequest request)
     {
         return new ResponseEntity<>(
@@ -60,19 +60,10 @@ public class UserController
     }
 
 
-    @PostMapping("/login")
-    public ResponseEntity<UserResponse> userLogin(
-            @Valid @RequestBody LoginRequest request)
-    {
-        return ResponseEntity.ok(
-                service.userLogin(request)
-        );
-    }
-
-
-//    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/displayall")
-    public ResponseEntity<List<UserResponse>> getAllUsers()
+    public ResponseEntity<List<UserResponse>>
+    getAllUsers()
     {
         return ResponseEntity.ok(
                 service.getAllUsers()
@@ -80,9 +71,10 @@ public class UserController
     }
 
 
-//    @PreAuthorize("hasAnyRole('ADMIN','VOTER')")
+    @PreAuthorize("hasAnyRole('ADMIN','VOTER')")
     @GetMapping("/display/{id}")
-    public ResponseEntity<UserResponse> getUserById(
+    public ResponseEntity<UserResponse>
+    getUserById(
             @PathVariable Long id)
     {
         return ResponseEntity.ok(
@@ -91,21 +83,26 @@ public class UserController
     }
 
 
-//    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
-    public ResponseEntity<UserResponse> updateUser(
+    public ResponseEntity<UserResponse>
+    updateUser(
             @PathVariable Long id,
             @Valid @RequestBody UserRequest request)
     {
         return ResponseEntity.ok(
-                service.updateUser(id, request)
+                service.updateUser(
+                    id,
+                    request
+                )
         );
     }
 
 
-//    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String> deleteUser(
+    public ResponseEntity<String>
+    deleteUser(
             @PathVariable Long id)
     {
         service.deleteUser(id);
@@ -113,5 +110,17 @@ public class UserController
         return ResponseEntity.ok(
                 "User deleted successfully."
         );
+    }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<UserResponse>
+    userLogin(
+            @Valid @RequestBody LoginRequest request)
+    {
+        UserResponse response =
+                service.userLogin(request);
+
+        return ResponseEntity.ok(response);
     }
 }

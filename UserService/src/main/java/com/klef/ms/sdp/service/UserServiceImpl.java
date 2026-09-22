@@ -3,6 +3,11 @@ package com.klef.ms.sdp.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.dto.LoginRequest;
@@ -13,32 +18,37 @@ import com.klef.ms.sdp.entity.User;
 import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.exception.UnauthorizedException;
 import com.klef.ms.sdp.repository.UserRepository;
+import com.klef.ms.sdp.security.JwtUtil;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class UserServiceImpl implements UserService {
+public class UserServiceImpl
+        implements UserService 
+{
+    @Autowired
+    private UserRepository repository;
 
-    private final UserRepository repository;
+    private final PasswordEncoder passwordEncoder;
 
+    private final JwtUtil jwtUtil;
 
-    // =========================
-    // CREATE USER
-    // =========================
 
     @Override
-    public UserResponse saveUser(UserRequest request) {
-
+    public UserResponse saveUser(
+            UserRequest request) 
+    {
         Role userRole;
 
         try {
 
-            userRole = Role.valueOf(
-                    request.getRole()
-                            .trim()
-                            .toUpperCase()
-            );
+            userRole =
+                    Role.valueOf(
+                        request.getRole()
+                                .trim()
+                                .toUpperCase()
+                    );
 
         } catch (Exception e) {
 
@@ -47,27 +57,40 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        User user = User.builder()
-                .name(request.getName())
-                .email(request.getEmail())
-                .password(request.getPassword())
-                .contact(request.getContact())
-                .role(userRole)
-                .build();
 
-        User savedUser = repository.save(user);
+        User user =
+                User.builder()
+                    .name(
+                        request.getName()
+                    )
+                    .email(
+                        request.getEmail()
+                    )
+                    .password(
+                        passwordEncoder.encode(
+                            request.getPassword()
+                        )
+                    )
+                    .contact(
+                        request.getContact()
+                    )
+                    .role(userRole)
+                    .build();
 
-        return mapToResponse(savedUser);
+
+        User savedUser =
+                repository.save(user);
+
+
+        return mapToResponse(
+                savedUser
+        );
     }
 
 
-    // =========================
-    // READ ALL USERS
-    // =========================
-
     @Override
-    public List<UserResponse> getAllUsers() {
-
+    public List<UserResponse> getAllUsers() 
+    {
         return repository.findAll()
                 .stream()
                 .map(this::mapToResponse)
@@ -75,49 +98,48 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    // =========================
-    // READ USER BY ID
-    // =========================
-
     @Override
-    public UserResponse getUserById(Long id) {
-
-        User user = repository.findById(id)
-                .orElseThrow(() ->
+    public UserResponse getUserById(
+            Long id) 
+    {
+        User user =
+                repository.findById(id)
+                    .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "User not found with id : " + id
+                            "User not found with id : "
+                            + id
                         )
-                );
+                    );
 
         return mapToResponse(user);
     }
 
 
-    // =========================
-    // UPDATE USER
-    // =========================
-
     @Override
     public UserResponse updateUser(
             Long id,
-            UserRequest request) {
-
-        User user = repository.findById(id)
-                .orElseThrow(() ->
+            UserRequest request) 
+    {
+        User user =
+                repository.findById(id)
+                    .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "User not found with id : " + id
+                            "User not found with id : "
+                            + id
                         )
-                );
+                    );
+
 
         Role userRole;
 
         try {
 
-            userRole = Role.valueOf(
-                    request.getRole()
-                            .trim()
-                            .toUpperCase()
-            );
+            userRole =
+                    Role.valueOf(
+                        request.getRole()
+                                .trim()
+                                .toUpperCase()
+                    );
 
         } catch (Exception e) {
 
@@ -126,74 +148,153 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        user.setName(request.getName());
-        user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
-        user.setContact(request.getContact());
-        user.setRole(userRole);
 
-        User updatedUser = repository.save(user);
+        user.setName(
+                request.getName()
+        );
 
-        return mapToResponse(updatedUser);
+        user.setEmail(
+                request.getEmail()
+        );
+
+        user.setPassword(
+                passwordEncoder.encode(
+                    request.getPassword()
+                )
+        );
+
+        user.setContact(
+                request.getContact()
+        );
+
+        user.setRole(
+                userRole
+        );
+
+
+        User updatedUser =
+                repository.save(user);
+
+
+        return mapToResponse(
+                updatedUser
+        );
     }
 
 
-    // =========================
-    // DELETE USER
-    // =========================
-
     @Override
-    public void deleteUser(Long id) {
-
-        User user = repository.findById(id)
-                .orElseThrow(() ->
+    public void deleteUser(Long id) 
+    {
+        User user =
+                repository.findById(id)
+                    .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "User not found with id : " + id
+                            "User not found with id : "
+                            + id
                         )
-                );
+                    );
 
         repository.delete(user);
     }
 
 
-    // =========================
-    // LOGIN
-    // =========================
-    
-    @Override
-    public UserResponse userLogin(LoginRequest request) {
-
-        User user = repository
-                .findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new UnauthorizedException(
-                                "Invalid Email or Password"
-                        )
-                );
-
-        if (!user.getPassword().equals(request.getPassword())) {
-
-            throw new UnauthorizedException(
-                    "Invalid Email or Password"
-            );
-        }
-
-        return mapToResponse(user);
-    }
-
-
-    // =========================
-    // MAP ENTITY TO RESPONSE
-    // =========================
-
-    private UserResponse mapToResponse(User user) {
-
+    private UserResponse mapToResponse(
+            User user) 
+    {
         return UserResponse.builder()
                 .id(user.getId())
                 .name(user.getName())
                 .email(user.getEmail())
                 .contact(user.getContact())
                 .role(user.getRole().name())
+                .build();
+    }
+
+
+    private UserResponse mapToResponseWithToken(
+            User user,
+            String token) 
+    {
+        return UserResponse.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .contact(user.getContact())
+                .role(user.getRole().name())
+                .token(token)
+                .build();
+    }
+
+
+    @Override
+    public UserResponse userLogin(
+            LoginRequest request) 
+    {
+        User user =
+                repository.findByEmail(
+                        request.getEmail()
+                )
+                .filter(foundUser ->
+                    passwordEncoder.matches(
+                        request.getPassword(),
+                        foundUser.getPassword()
+                    )
+                )
+                .orElseThrow(() ->
+                    new UnauthorizedException(
+                        "Invalid Email or Password"
+                    )
+                );
+
+
+        UserDetails userDetails =
+                loadUserByUsername(
+                    user.getEmail()
+                );
+
+
+        String token =
+                jwtUtil.generateToken(
+                    userDetails
+                );
+
+
+        return mapToResponseWithToken(
+                user,
+                token
+        );
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(
+            String username)
+    {
+        User user =
+                repository.findByEmail(
+                        username
+                )
+                .orElseThrow(() ->
+                    new UsernameNotFoundException(
+                        "User not found with email: "
+                        + username
+                    )
+                );
+
+
+        return org.springframework.security.core.userdetails.User
+                .withUsername(
+                    user.getEmail()
+                )
+                .password(
+                    user.getPassword()
+                )
+                .authorities(
+                    new SimpleGrantedAuthority(
+                        "ROLE_"
+                        + user.getRole().name()
+                    )
+                )
                 .build();
     }
 }
