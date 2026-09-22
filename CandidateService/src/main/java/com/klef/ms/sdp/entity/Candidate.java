@@ -32,4 +32,7 @@ public class Candidate
     private String name;
 
     private String description;
+    
+    @Column(nullable = false)
+    private Long userId;
 }

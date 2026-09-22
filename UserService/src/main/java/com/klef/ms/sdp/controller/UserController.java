@@ -71,7 +71,7 @@ public class UserController
     }
 
 
-    @PreAuthorize("hasAnyRole('ADMIN','VOTER')")
+    @PreAuthorize("hasAnyRole('ADMIN','VOTER','CANDIDATE')")
     @GetMapping("/display/{id}")
     public ResponseEntity<UserResponse>
     getUserById(

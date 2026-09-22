@@ -7,6 +7,8 @@ import lombok.Data;
 @Builder
 public class CandidateResponse 
 {
+	private Long userId;
+	
     private Long candidateId;
 
     private Long electionId;

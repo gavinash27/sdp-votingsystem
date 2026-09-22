@@ -29,7 +29,7 @@ public class UserRequest
 
     @NotBlank(message = "Role is required")
     @Pattern(
-        regexp = "ADMIN|VOTER",
+        regexp = "ADMIN|VOTER|CANDIDATE",
         message = "Role must be ADMIN or VOTER"
     )
     

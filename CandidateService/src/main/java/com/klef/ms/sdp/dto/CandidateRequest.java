@@ -8,6 +8,9 @@ import lombok.Data;
 @Data
 public class CandidateRequest 
 {
+	
+	 private Long userId;
+	
     @NotNull(message = "Election ID is required")
     private Long electionId;
 
