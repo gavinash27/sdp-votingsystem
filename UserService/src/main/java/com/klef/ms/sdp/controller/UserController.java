@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.klef.ms.sdp.dto.ElectionResponse;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
@@ -112,6 +113,14 @@ public class UserController
         );
     }
 
+    @GetMapping("/elections")
+    public ResponseEntity<List<ElectionResponse>>
+    getAvailableElections()
+    {
+        return ResponseEntity.ok(
+                service.getAvailableElections()
+        );
+    }
 
     @PostMapping("/login")
     public ResponseEntity<UserResponse>

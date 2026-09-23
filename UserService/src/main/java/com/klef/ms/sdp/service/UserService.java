@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.klef.ms.sdp.dto.ElectionResponse;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
@@ -22,7 +23,7 @@ public interface UserService
 
     UserResponse userLogin(LoginRequest request);
 
-    UserDetails loadUserByUsername(
-            String username
-    );
+    UserDetails loadUserByUsername(String username);
+    
+    List<ElectionResponse> getAvailableElections();
 }

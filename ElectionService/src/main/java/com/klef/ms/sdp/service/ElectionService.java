@@ -7,20 +7,14 @@ import com.klef.ms.sdp.dto.ElectionResponse;
 
 public interface ElectionService 
 {
-    ElectionResponse saveElection(
-            ElectionRequest request
-    );
+    ElectionResponse saveElection(ElectionRequest request);
 
     List<ElectionResponse> getAllElections();
 
-    ElectionResponse getElectionById(
-            Long id
-    );
+    ElectionResponse getElectionById(Long id);
 
-    ElectionResponse updateElection(
-            Long id,
-            ElectionRequest request
-    );
+    ElectionResponse updateElection(Long id,ElectionRequest request);
 
     void deleteElection(Long id);
+ 
 }

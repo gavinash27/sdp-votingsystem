@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.klef.ms.sdp.client.ElectionClient;
+import com.klef.ms.sdp.dto.ElectionResponse;
 import com.klef.ms.sdp.dto.LoginRequest;
 import com.klef.ms.sdp.dto.UserRequest;
 import com.klef.ms.sdp.dto.UserResponse;
@@ -33,6 +35,9 @@ public class UserServiceImpl
     private final PasswordEncoder passwordEncoder;
 
     private final JwtUtil jwtUtil;
+    
+    @Autowired
+    private ElectionClient electionClient;
 
 
     @Override
@@ -296,5 +301,11 @@ public class UserServiceImpl
                     )
                 )
                 .build();
+    }
+    
+    @Override
+    public List<ElectionResponse> getAvailableElections()
+    {
+        return electionClient.getAllElections();
     }
 }

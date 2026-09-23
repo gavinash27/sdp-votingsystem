@@ -76,7 +76,8 @@ public class ElectionController
                 service.getAllElections()
         );
     }
-
+    
+  
 
     @GetMapping("/display/{id}")
     public ResponseEntity<ElectionResponse>
