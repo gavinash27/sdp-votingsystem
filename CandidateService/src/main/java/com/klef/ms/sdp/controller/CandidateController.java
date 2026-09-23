@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.klef.ms.sdp.dto.CandidateRequest;
 import com.klef.ms.sdp.dto.CandidateResponse;
@@ -30,11 +31,11 @@ public class CandidateController
     private CandidateService service;
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/add")
-    public ResponseEntity<CandidateResponse>
-    saveCandidate(
-            @Valid @RequestBody CandidateRequest request)
-    {
+    public ResponseEntity<CandidateResponse> saveCandidate(
+            @Valid @RequestBody CandidateRequest request) {
+
         return new ResponseEntity<>(
                 service.saveCandidate(request),
                 HttpStatus.CREATED
@@ -66,15 +67,15 @@ public class CandidateController
     }
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String>
-    deleteCandidate(
-            @PathVariable Long id)
-    {
+    public ResponseEntity<String> deleteCandidate(
+            @PathVariable Long id) {
+
         service.deleteCandidate(id);
 
         return ResponseEntity.ok(
-            "Candidate deleted successfully."
+                "Candidate deleted successfully."
         );
     }
 }
