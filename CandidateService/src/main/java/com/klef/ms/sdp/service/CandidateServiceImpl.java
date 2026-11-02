@@ -3,8 +3,8 @@ package com.klef.ms.sdp.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 import com.klef.ms.sdp.dto.CandidateRequest;
 import com.klef.ms.sdp.dto.CandidateResponse;
@@ -13,10 +13,10 @@ import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.CandidateRepository;
 
 @Service
+@RequiredArgsConstructor
 public class CandidateServiceImpl implements CandidateService {
 
-    @Autowired
-    private CandidateRepository repository;
+    private final CandidateRepository repository;
 
     @Override
     public CandidateResponse saveCandidate(CandidateRequest request) {

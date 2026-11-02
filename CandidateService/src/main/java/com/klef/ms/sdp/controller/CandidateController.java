@@ -3,7 +3,6 @@ package com.klef.ms.sdp.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -19,16 +18,17 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import com.klef.ms.sdp.dto.CandidateRequest;
 import com.klef.ms.sdp.dto.CandidateResponse;
 import com.klef.ms.sdp.service.CandidateService;
+import lombok.RequiredArgsConstructor;
 
 import jakarta.validation.Valid;
 
 @RestController
 @Validated
 @RequestMapping("/candidate")
+@RequiredArgsConstructor
 public class CandidateController 
 {
-    @Autowired
-    private CandidateService service;
+    private final CandidateService service;
 
 
     @PreAuthorize("hasRole('ADMIN')")

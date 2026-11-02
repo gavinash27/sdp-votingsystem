@@ -7,17 +7,11 @@ import com.klef.ms.sdp.dto.CandidateResponse;
 
 public interface CandidateService 
 {
-    CandidateResponse saveCandidate(
-            CandidateRequest request
-    );
+    CandidateResponse saveCandidate(CandidateRequest request);
 
-    List<CandidateResponse> getCandidatesByElectionId(
-            Long electionId
-    );
+    List<CandidateResponse> getCandidatesByElectionId(Long electionId);
 
-    CandidateResponse getCandidateById(
-            Long id
-    );
+    CandidateResponse getCandidateById(Long id);
 
     void deleteCandidate(Long id);
 }
