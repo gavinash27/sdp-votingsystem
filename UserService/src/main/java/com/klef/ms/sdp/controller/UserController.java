@@ -2,7 +2,6 @@ package com.klef.ms.sdp.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,15 +23,16 @@ import com.klef.ms.sdp.dto.UserResponse;
 import com.klef.ms.sdp.service.UserService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @Validated
 @RequestMapping("/user")
 @CrossOrigin("*")
+@RequiredArgsConstructor
 public class UserController 
 {
-    @Autowired
-    private UserService service;
+    private final UserService service;
 
 
     @GetMapping("/")

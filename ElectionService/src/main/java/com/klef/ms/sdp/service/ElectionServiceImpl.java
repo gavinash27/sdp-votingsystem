@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 import com.klef.ms.sdp.client.UserClient;
 import com.klef.ms.sdp.dto.ElectionRequest;
@@ -17,14 +17,13 @@ import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.repository.ElectionRepository;
 
 @Service
+@RequiredArgsConstructor
 public class ElectionServiceImpl
         implements ElectionService 
 {
-    @Autowired
-    private ElectionRepository repository;
+    private final ElectionRepository repository;
     
-    @Autowired
-    private UserClient userClient;
+    private final UserClient userClient;
 
 
     @Override

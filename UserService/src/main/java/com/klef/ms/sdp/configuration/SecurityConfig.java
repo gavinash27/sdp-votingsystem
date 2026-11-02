@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 
 import com.klef.ms.sdp.security.JwtFilter;
 
@@ -22,6 +23,14 @@ public class SecurityConfig
     PasswordEncoder passwordEncoder() 
     {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    FilterRegistrationBean<JwtFilter> jwtFilterServletRegistration(JwtFilter jwtFilter) {
+        FilterRegistrationBean<JwtFilter> registration =
+                new FilterRegistrationBean<>(jwtFilter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean
@@ -42,14 +51,16 @@ public class SecurityConfig
 
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(
-                    "/user/",
-                    "/user/test",
-                    "/user/add",
-                    "/user/login",
-                    "/swagger-ui/**",
-                    "/v3/api-docs/**"
-                ).permitAll()
+            		.requestMatchers(
+            			    "/user",
+            			    "/user/",
+            			    "/user/test",
+            			    "/user/add",
+            			    "/user/login",
+            			    
+            			    "/swagger-ui/**",
+            			    "/v3/api-docs/**"
+            			).permitAll()
 
                 .anyRequest().authenticated()
             )

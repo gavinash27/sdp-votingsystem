@@ -2,7 +2,6 @@ package com.klef.ms.sdp.security;
 
 import java.io.IOException;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,15 +15,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 
 @Component
+@RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter 
 {
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
 
-    @Autowired
-    private UserService service;
+    private final UserService service;
 
     @Override
     protected void doFilterInternal(
@@ -34,22 +33,27 @@ public class JwtFilter extends OncePerRequestFilter
             throws ServletException, IOException {
 
         String path = request.getServletPath();
+        if (path == null || path.isBlank()) {
+            path = request.getRequestURI().substring(
+                    request.getContextPath().length());
+        }
 
         boolean isPublicEndpoint =
-                path.equals("/user/")
+                path.equals("/user")
+                || path.equals("/user/")
                 || path.equals("/user/test")
                 || path.equals("/user/login")
                 || path.equals("/user/add")
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs");
 
-        // Public endpoints
+     
         if (isPublicEndpoint) {
             chain.doFilter(request, response);
             return;
         }
 
-        // Read Authorization header
+        
         String header =
                 request.getHeader("Authorization");
 
@@ -57,7 +61,7 @@ public class JwtFilter extends OncePerRequestFilter
                 "Authorization Header = " + header
         );
 
-        // Check Bearer token
+        
         if (header == null ||
             !header.startsWith("Bearer ")) 
         {
@@ -75,7 +79,7 @@ public class JwtFilter extends OncePerRequestFilter
 
         try {
 
-            // Extract username/email from token
+            
             String username =
                     jwtUtil.extractUsername(token);
 
@@ -83,18 +87,18 @@ public class JwtFilter extends OncePerRequestFilter
                     "Username from JWT = " + username
             );
 
-            // Check whether authentication already exists
+            
             if (SecurityContextHolder
                     .getContext()
                     .getAuthentication() == null) {
 
-                // Load user from database
+             
                 UserDetails userDetails =
                         service.loadUserByUsername(
                                 username
                         );
 
-                // Validate JWT
+               
                 if (userDetails != null
                         && jwtUtil.validateToken(
                                 token,
@@ -108,13 +112,13 @@ public class JwtFilter extends OncePerRequestFilter
                                     userDetails.getAuthorities()
                             );
 
-                    // Add request details
+                  
                     authToken.setDetails(
                             new WebAuthenticationDetailsSource()
                                     .buildDetails(request)
                     );
 
-                    // Store authentication
+             
                     SecurityContextHolder
                             .getContext()
                             .setAuthentication(
@@ -148,7 +152,7 @@ public class JwtFilter extends OncePerRequestFilter
             return;
         }
 
-        // Continue request
+        
         chain.doFilter(request, response);
     }
 

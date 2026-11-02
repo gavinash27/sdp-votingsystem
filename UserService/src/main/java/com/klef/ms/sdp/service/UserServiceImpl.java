@@ -3,7 +3,6 @@ package com.klef.ms.sdp.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,15 +28,13 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl
         implements UserService 
 {
-    @Autowired
-    private UserRepository repository;
+    private final UserRepository repository;
 
     private final PasswordEncoder passwordEncoder;
 
     private final JwtUtil jwtUtil;
     
-    @Autowired
-    private ElectionClient electionClient;
+    private final ElectionClient electionClient;
 
 
     @Override
@@ -49,15 +46,13 @@ public class UserServiceImpl
         try {
 
             userRole =
-                    Role.valueOf(
-                        request.getRole()
-                                .trim()
-                                .toUpperCase()
-                    );
+                    Role.valueOf(request.getRole()
+                                        .trim()
+                                        .toUpperCase());
 
         } catch (Exception e) {
 
-            throw new IllegalArgumentException(
+           throw new IllegalArgumentException(
                     "Role must be ADMIN or VOTER"
             );
         }
@@ -154,36 +149,24 @@ public class UserServiceImpl
         }
 
 
-        user.setName(
-                request.getName()
+        user.setName(request.getName());
+
+        user.setEmail(request.getEmail());
+
+        user.setPassword(passwordEncoder.encode(request.getPassword())
+                
         );
 
-        user.setEmail(
-                request.getEmail()
-        );
+        user.setContact(request.getContact());
 
-        user.setPassword(
-                passwordEncoder.encode(
-                    request.getPassword()
-                )
-        );
-
-        user.setContact(
-                request.getContact()
-        );
-
-        user.setRole(
-                userRole
-        );
-
+        user.setRole(userRole);
 
         User updatedUser =
                 repository.save(user);
-
-
+           
         return mapToResponse(
                 updatedUser
-        );
+                            );
     }
 
 

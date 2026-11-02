@@ -3,7 +3,6 @@ package com.klef.ms.sdp.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,12 +27,16 @@ import jakarta.validation.Valid;
 @RequestMapping("/election")
 public class ElectionController 
 {
-    @Autowired
-    private ElectionService service;
+    private final ElectionService service;
 
 
-    @Value("${server.port}")
-    private String port;
+    private final String port;
+
+    public ElectionController(ElectionService service,
+            @Value("${server.port}") String port) {
+        this.service = service;
+        this.port = port;
+    }
 
 
     @GetMapping("/")
