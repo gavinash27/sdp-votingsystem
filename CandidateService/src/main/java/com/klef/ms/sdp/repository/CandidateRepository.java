@@ -10,4 +10,8 @@ public interface CandidateRepository
         extends JpaRepository<Candidate, Long>
 {
     List<Candidate> findByElectionId(Long electionId);
+    boolean existsByUserIdAndElectionId(
+            Long userId,
+            Long electionId
+    );
 }

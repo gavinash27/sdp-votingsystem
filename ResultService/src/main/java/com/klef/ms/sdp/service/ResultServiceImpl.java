@@ -1,7 +1,6 @@
 package com.klef.ms.sdp.service;
 
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.sdp.dto.ResultRequest;
@@ -10,12 +9,13 @@ import com.klef.ms.sdp.entity.Result;
 import com.klef.ms.sdp.exception.ResourceNotFoundException;
 import com.klef.ms.sdp.exception.ResultAlreadyExistsException;
 import com.klef.ms.sdp.repository.ResultRepository;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class ResultServiceImpl implements ResultService
 {
-    @Autowired
-    private ResultRepository resultRepository;
+    private final ResultRepository resultRepository;
 
     @Override
     public ResultResponse addResult(ResultRequest resultRequest)

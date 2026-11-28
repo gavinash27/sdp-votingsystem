@@ -1,7 +1,7 @@
 package com.klef.ms.sdp.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,16 +16,14 @@ import com.klef.ms.sdp.dto.VoteResponse;
 import com.klef.ms.sdp.service.VoteService;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/voting")
+@RequiredArgsConstructor
 public class VotingController
 {
-    @Autowired
-    private VoteService voteService;
-    
-    @Value("${server.port}")
-    private String port;
+    private final VoteService voteService;
 
 
     @GetMapping("/")
@@ -40,6 +38,11 @@ public class VotingController
         VoteResponse response = voteService.castVote(voteRequest);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+    
+    @GetMapping("/all")
+    public List<VoteResponse> getAllVotes() {
+        return voteService.getAllVotes();
     }
 
     @GetMapping("/{voteId}")

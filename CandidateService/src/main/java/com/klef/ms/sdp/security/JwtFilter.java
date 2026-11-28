@@ -1,18 +1,19 @@
 package com.klef.ms.sdp.security;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import lombok.RequiredArgsConstructor;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
@@ -37,11 +38,9 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String header =
-                request.getHeader("Authorization");
+        String header = request.getHeader("Authorization");
 
-        if (header == null
-                || !header.startsWith("Bearer ")) {
+        if (header == null || !header.startsWith("Bearer ")) {
 
             sendError(
                     response,
@@ -51,8 +50,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token =
-                header.substring(7).trim();
+        String token = header.substring(7).trim();
 
         try {
 
@@ -66,36 +64,31 @@ public class JwtFilter extends OncePerRequestFilter {
                 return;
             }
 
-            String username =
-                    jwtUtil.extractUsername(token);
-
-            String role =
-                    jwtUtil.extractRole(token);
+            String username = jwtUtil.extractUsername(token);
+            String role = jwtUtil.extractRole(token);
 
             SimpleGrantedAuthority authority =
                     new SimpleGrantedAuthority(role);
 
-            UsernamePasswordAuthenticationToken
-                    authentication =
+            UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             username,
                             null,
-                            java.util.List.of(authority)
+                            List.of(authority)
                     );
 
-            SecurityContextHolder
-                    .getContext()
+            SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
-
-            chain.doFilter(request, response);
 
         } catch (Exception e) {
 
-            sendError(
-                    response,
-                    "Invalid token"
-            );
+            SecurityContextHolder.clearContext();
+
+            sendError(response, "Invalid token");
+            return;
         }
+
+        chain.doFilter(request, response);
     }
 
     private void sendError(
@@ -103,18 +96,14 @@ public class JwtFilter extends OncePerRequestFilter {
             String message)
             throws IOException {
 
-        response.setStatus(
-                HttpServletResponse.SC_UNAUTHORIZED
-        );
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-        response.setContentType(
-                "application/json"
-        );
+        response.setContentType("application/json");
 
         response.getWriter().write(
                 "{\"error\":\"Unauthorized\",\"message\":\""
-                + message
-                + "\"}"
+                        + message
+                        + "\"}"
         );
     }
 }
