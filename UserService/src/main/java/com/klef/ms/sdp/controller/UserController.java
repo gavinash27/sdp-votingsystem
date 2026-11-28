@@ -30,105 +30,75 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/user")
 @CrossOrigin("*")
 @RequiredArgsConstructor
-public class UserController 
-{
+public class UserController {
+
     private final UserService service;
 
-
     @GetMapping("/")
-    public String home()
-    {
+    public String home() {
         return "CivicVote User Service";
     }
 
-
     @GetMapping("/test")
-    public String test()
-    {
+    public String test() {
         return "User Service Test API Call";
     }
 
-
     @PostMapping("/add")
-    public ResponseEntity<UserResponse>
-    saveUser(
-            @Valid @RequestBody UserRequest request)
-    {
+    public ResponseEntity<UserResponse> saveUser(
+            @Valid @RequestBody UserRequest request) {
+
         return new ResponseEntity<>(
                 service.saveUser(request),
                 HttpStatus.CREATED
         );
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/displayall")
-    public ResponseEntity<List<UserResponse>>
-    getAllUsers()
-    {
-        return ResponseEntity.ok(
-                service.getAllUsers()
-        );
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(service.getAllUsers());
     }
-
 
     @PreAuthorize("hasAnyRole('ADMIN','VOTER','CANDIDATE')")
     @GetMapping("/display/{id}")
-    public ResponseEntity<UserResponse>
-    getUserById(
-            @PathVariable Long id)
-    {
-        return ResponseEntity.ok(
-                service.getUserById(id)
-        );
-    }
+    public ResponseEntity<UserResponse> getUserById(
+            @PathVariable("id") Long id) {
 
+        return ResponseEntity.ok(service.getUserById(id));
+    }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update/{id}")
-    public ResponseEntity<UserResponse>
-    updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody UserRequest request)
-    {
+    public ResponseEntity<UserResponse> updateUser(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody UserRequest request) {
+
         return ResponseEntity.ok(
-                service.updateUser(
-                    id,
-                    request
-                )
+                service.updateUser(id, request)
         );
     }
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<String>
-    deleteUser(
-            @PathVariable Long id)
-    {
+    public ResponseEntity<String> deleteUser(
+            @PathVariable("id") Long id) {
+
         service.deleteUser(id);
 
-        return ResponseEntity.ok(
-                "User deleted successfully."
-        );
+        return ResponseEntity.ok("User deleted successfully.");
     }
 
     @GetMapping("/elections")
-    public ResponseEntity<List<ElectionResponse>>
-    getAvailableElections()
-    {
-        return ResponseEntity.ok(
-                service.getAvailableElections()
-        );
+    public ResponseEntity<List<ElectionResponse>> getAvailableElections() {
+        return ResponseEntity.ok(service.getAvailableElections());
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponse>
-    userLogin(
-            @Valid @RequestBody LoginRequest request)
-    {
-        UserResponse response =
-                service.userLogin(request);
+    public ResponseEntity<UserResponse> userLogin(
+            @Valid @RequestBody LoginRequest request) {
+
+        UserResponse response = service.userLogin(request);
 
         return ResponseEntity.ok(response);
     }
